@@ -3,6 +3,19 @@ Started: Hindi Alphabet Learning App (HindiVarnamala)
 ---
 
 ## Codebase Patterns
-(Patterns will be added as iterations discover them)
+- **Next.js 16 + PWA:** Use `next build --webpack` because `@ducanh2912/next-pwa` (and most PWA plugins) rely on Webpack, but Next.js 16 defaults to Turbopack.
 
+---
+
+## 2026-01-11 - US-001
+Thread: (Current Thread)
+- Initialized Next.js project (v16) with Tailwind CSS (v4).
+- Added PWA support using `@ducanh2912/next-pwa`.
+- Created `public/manifest.json`.
+- Configured metadata in `src/app/layout.tsx`.
+- Updated `package.json` to force webpack build.
+- Files changed: `package.json`, `next.config.ts`, `src/app/layout.tsx`, `public/manifest.json`.
+- **Learnings:**
+  - Next.js 16 uses Turbopack by default which breaks webpack-based PWA plugins. Must use `next build --webpack`.
+  - Tailwind v4 does not need `tailwind.config.ts` if using CSS imports.
 ---
