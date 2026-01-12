@@ -4,6 +4,7 @@ Started: Hindi Alphabet Learning App (HindiVarnamala)
 
 ## Codebase Patterns
 - **Next.js 16 + PWA:** Use `next build --webpack` because `@ducanh2912/next-pwa` (and most PWA plugins) rely on Webpack, but Next.js 16 defaults to Turbopack.
+- **Client State Reset:** Use `key={uniqueId}` on Client Components to force a reset of internal state (useState/useEffect) when props change, instead of syncing state in useEffect.
 
 ---
 
@@ -82,4 +83,30 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings:**
   - CSS animations (animate-pulse, animate-bounce, etc.) are a quick and effective way to simulate states for an MVP mascot without needing multiple assets.
   - Positioning fixed elements requires checking z-index relative to other content (e.g., navigation arrows).
+---
+
+## 2026-01-11 - US-008
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Implemented auto-play letter sound on page load.
+- Created `src/components/LetterLearningContainer.tsx` as a Client Component to manage state (audio, owl) and logic.
+- Refactored `src/app/learn/[letter]/page.tsx` to delegate rendering to the container.
+- Refactored `src/components/LetterPlayer.tsx` to be a controlled component (stateless).
+- Files changed: `src/components/LetterLearningContainer.tsx`, `src/app/learn/[letter]/page.tsx`, `src/components/LetterPlayer.tsx`.
+- **Learnings:**
+  - Lifting state to a container component is necessary when coordinating multiple interactive elements (Audio, Owl) in Next.js App Router.
+  - Used `key={currentLetter.letter}` on the container to force a full remount/reset of state when navigating between letters, avoiding stale state or complex cleanup logic.
+---
+
+## 2026-01-11 - US-009
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Implemented speech recognition in `LetterLearningContainer.tsx` using Web Speech API.
+- Added microphone button to the UI next to the play button.
+- Configured OwlMascot to switch to 'listening' state when recording starts.
+- Added debugging display to show recognized text.
+- Added graceful fallback for browsers without speech support.
+- Files changed: `src/components/LetterLearningContainer.tsx`, `scripts/ralph/prd.json`.
+- **Learnings:**
+  - `window.SpeechRecognition` (or `webkitSpeechRecognition`) requires type casting in TypeScript as it's not in standard definitions yet.
+  - Initializing state in `useEffect` logic requires careful lint handling or explicit suppression of `react-hooks/set-state-in-effect`.
+  - When resetting state based on props (like `recognizedText` for a new letter), forcing a remount with `key={prop}` is cleaner than using `useEffect`.
 ---

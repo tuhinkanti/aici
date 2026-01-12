@@ -128,7 +128,7 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 8,
-      "passes": false,
+      "passes": true,
       "notes": "Browser may block autoplay - add tap-to-start if needed"
     },
     {
@@ -145,7 +145,7 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 9,
-      "passes": false,
+      "passes": true,
       "notes": "Speech recognition requires HTTPS or localhost"
     },
     {

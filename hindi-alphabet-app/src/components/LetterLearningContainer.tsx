@@ -19,7 +19,57 @@ export default function LetterLearningContainer({
 }: LetterLearningContainerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [owlState, setOwlState] = useState<'idle' | 'speaking' | 'listening' | 'celebrating'>('idle');
+  const [recognizedText, setRecognizedText] = useState<string>('');
+  const [isSpeechSupported, setIsSpeechSupported] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const recognitionRef = useRef<any>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (typeof window !== 'undefined' && ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setIsSpeechSupported(true);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.lang = 'hi-IN';
+      recognitionRef.current.interimResults = false;
+      recognitionRef.current.maxAlternatives = 1;
+
+      recognitionRef.current.onstart = () => {
+        setOwlState('listening');
+        setRecognizedText('');
+      };
+
+      recognitionRef.current.onend = () => {
+        setOwlState((prev) => prev === 'listening' ? 'idle' : prev);
+      };
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      recognitionRef.current.onresult = (event: any) => {
+        const text = event.results[0][0].transcript;
+        setRecognizedText(text);
+      };
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      recognitionRef.current.onerror = (event: any) => {
+        console.error("Speech error", event.error);
+        setOwlState('idle');
+      };
+    }
+  }, []);
+
+  const startListening = () => {
+    if (recognitionRef.current && owlState !== 'listening') {
+      try {
+        recognitionRef.current.start();
+      } catch (e) {
+        console.error("Error starting speech recognition:", e);
+      }
+    }
+  };
 
   const playAudio = useCallback(() => {
     if (!audioRef.current) {
@@ -66,7 +116,7 @@ export default function LetterLearningContainer({
         audioRef.current.pause();
         audioRef.current = null;
     }
-
+    
     // Attempt autoplay after delay
     const timer = setTimeout(() => {
        // We only play if not already playing (though we just reset it)
@@ -133,11 +183,40 @@ export default function LetterLearningContainer({
           </h1>
         </div>
 
-        <LetterPlayer 
-            letter={currentLetter.letter} 
-            isPlaying={isPlaying} 
-            onToggle={playAudio} 
-        />
+        <div className="flex flex-col items-center gap-4">
+          <div className="flex gap-4 items-center">
+            <LetterPlayer 
+                letter={currentLetter.letter} 
+                isPlaying={isPlaying} 
+                onToggle={playAudio} 
+            />
+            
+            {isSpeechSupported && (
+              <button
+                onClick={startListening}
+                disabled={owlState === 'listening' || owlState === 'speaking'}
+                className={`mt-8 bg-green-500 hover:bg-green-600 text-white rounded-full px-8 py-4 shadow-xl transform transition-all hover:scale-110 active:scale-95 flex items-center justify-center gap-3 border-4 border-green-200 ${owlState === 'listening' || owlState === 'speaking' ? 'opacity-50 cursor-not-allowed scale-100' : ''}`}
+                aria-label="Speak letter"
+              >
+                <span className="text-4xl">🎙️</span>
+                <span className="text-2xl font-bold">
+                  {owlState === 'listening' ? '...' : 'Speak'}
+                </span>
+              </button>
+            )}
+          </div>
+
+          {recognizedText && (
+            <div className="mt-2 p-4 bg-yellow-100 rounded-xl border-2 border-yellow-300 text-yellow-900 animate-fade-in text-center max-w-md">
+              <div className="text-sm uppercase tracking-wide opacity-70 mb-1">I heard:</div>
+              <div className="text-2xl font-bold">&quot;{recognizedText}&quot;</div>
+            </div>
+          )}
+          
+          {!isSpeechSupported && (
+             <div className="mt-2 text-slate-400 text-sm">Speech recognition not supported in this browser</div>
+          )}
+        </div>
 
         <p className="text-3xl text-slate-600 font-medium bg-white/50 px-6 py-2 rounded-xl mt-6">
           /{currentLetter.transliteration}/
