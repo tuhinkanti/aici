@@ -1,0 +1,277 @@
+{
+  "project": "HindiVarnamala",
+  "branchName": "ralph/hindi-alphabet-app",
+  "version": 1,
+  "description": "Hindi Alphabet Learning App with Owl Mascot - teaches children Hindi letters with audio and speech recognition",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Initialize Next.js project with PWA support",
+      "description": "As a developer, I need the base project setup with offline capability.",
+      "acceptanceCriteria": [
+        "Next.js 14 app with App Router created in hindi-alphabet-app/ folder",
+        "Tailwind CSS configured",
+        "next-pwa or @serwist/next configured for offline support",
+        "App loads at localhost:3000",
+        "pnpm run build passes"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": "Use pnpm as package manager"
+    },
+    {
+      "id": "US-002",
+      "title": "Create Hindi alphabet data file (vowels only)",
+      "description": "As a developer, I need structured data for the 12 Hindi vowels.",
+      "acceptanceCriteria": [
+        "Create src/data/alphabet.ts with 12 vowels (अ आ इ ई उ ऊ ए ऐ ओ औ अं अः)",
+        "Each entry has: letter, transliteration, audioPath, words array (3 words each)",
+        "Words have: word, meaning, imagePath, audioPath",
+        "TypeScript types exported for Alphabet and Word",
+        "pnpm run build passes"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Add placeholder audio and image assets",
+      "description": "As a developer, I need asset folder structure with placeholder files.",
+      "acceptanceCriteria": [
+        "Create public/audio/letters/ folder",
+        "Create public/audio/words/ folder",
+        "Create public/images/words/ folder",
+        "Create public/images/owl/ for mascot states (idle, speaking, listening, celebrating)",
+        "Add at least one placeholder SVG for owl idle state",
+        "pnpm run build passes"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Actual audio files will be added later"
+    },
+    {
+      "id": "US-004",
+      "title": "Build home page with letter grid",
+      "description": "As a user, I want to see all letters on the home screen to choose one.",
+      "acceptanceCriteria": [
+        "Home page shows grid of vowel cards",
+        "Each card displays the Hindi letter large and centered",
+        "Cards are colorful and child-friendly (rounded corners, pastel colors)",
+        "Clicking a card navigates to /learn/[letter]",
+        "pnpm run build passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Build letter learning page layout",
+      "description": "As a user, I want a dedicated page to learn each letter.",
+      "acceptanceCriteria": [
+        "Route /learn/[letter] created using App Router",
+        "Letter displayed very large (min 200px) in center",
+        "Back button to return home",
+        "Next/prev letter navigation buttons",
+        "Placeholder area for owl mascot in corner",
+        "pnpm run build passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Add audio playback for letter sound",
+      "description": "As a user, I want to hear how the letter sounds when I tap play.",
+      "acceptanceCriteria": [
+        "Play button on letter learning page",
+        "Clicking play button plays audio from public/audio/letters/[letter].mp3",
+        "Uses HTML5 Audio API or useSound hook",
+        "Graceful fallback if audio file missing",
+        "pnpm run build passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": "Create a test audio file for one letter to verify"
+    },
+    {
+      "id": "US-007",
+      "title": "Create Owl mascot component with states",
+      "description": "As a user, I want to see a friendly owl guide me through learning.",
+      "acceptanceCriteria": [
+        "OwlMascot component created",
+        "Accepts state prop: 'idle' | 'speaking' | 'listening' | 'celebrating'",
+        "Different visual for each state (can be simple CSS changes initially)",
+        "Positioned in bottom-right corner on learning page",
+        "pnpm run build passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": "Start with simple SVG or emoji owl, enhance later"
+    },
+    {
+      "id": "US-008",
+      "title": "Auto-play letter sound on page load",
+      "description": "As a user, I want the owl to speak the letter when I arrive at the page.",
+      "acceptanceCriteria": [
+        "Letter audio plays automatically after 500ms delay",
+        "Owl state changes to 'speaking' during playback",
+        "Owl returns to 'idle' when audio completes",
+        "User can replay by tapping play button",
+        "pnpm run build passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": "Browser may block autoplay - add tap-to-start if needed"
+    },
+    {
+      "id": "US-009",
+      "title": "Add speech recognition for child's voice",
+      "description": "As a user, I want to speak the letter and have the app recognize it.",
+      "acceptanceCriteria": [
+        "Microphone button on learning page",
+        "Uses Web Speech API (SpeechRecognition) with lang='hi-IN'",
+        "Owl changes to 'listening' state while recording",
+        "Captured text displayed on screen (for debugging)",
+        "Graceful message if speech not supported",
+        "pnpm run build passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": "Speech recognition requires HTTPS or localhost"
+    },
+    {
+      "id": "US-010",
+      "title": "Add pronunciation feedback",
+      "description": "As a user, I want to know if I said the letter correctly.",
+      "acceptanceCriteria": [
+        "Compare recognized text to expected letter/sound",
+        "Fuzzy matching for child speech (accept close matches)",
+        "Success: Owl celebrates, shows green checkmark, confetti optional",
+        "Retry: Owl encourages, shows 'try again' message",
+        "After 3 attempts, show 'Let me help' and replay audio",
+        "pnpm run build passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-011",
+      "title": "Show associated words after letter mastered",
+      "description": "As a user, I want to see words that start with the letter I learned.",
+      "acceptanceCriteria": [
+        "After successful pronunciation, show 3 example words",
+        "Each word shows: Hindi word, image, meaning in English",
+        "Tapping a word plays its audio",
+        "Words use data from alphabet.ts",
+        "pnpm run build passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-012",
+      "title": "Add progress tracking with localStorage",
+      "description": "As a user, I want my progress saved so I can continue later.",
+      "acceptanceCriteria": [
+        "Track which letters have been mastered in localStorage",
+        "Home page shows visual indicator on mastered letters (star/checkmark)",
+        "Learning page shows 'Already learned' badge if mastered",
+        "Reset progress button in settings/menu",
+        "pnpm run build passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-013",
+      "title": "Add sequential learning mode",
+      "description": "As a user, I want a guided mode that teaches letters in order.",
+      "acceptanceCriteria": [
+        "Start Learning button on home page",
+        "Navigates to first unmastered letter",
+        "Auto-advances to next letter after mastering current",
+        "Shows completion screen when all vowels mastered",
+        "pnpm run build passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-014",
+      "title": "Generate Hindi audio files using TTS",
+      "description": "As a developer, I need real audio files for all vowels and words.",
+      "acceptanceCriteria": [
+        "Script to generate MP3 files using Google Cloud TTS or similar",
+        "Audio files for all 12 vowels in public/audio/letters/",
+        "Audio files for all 36 words (3 per vowel) in public/audio/words/",
+        "Audio quality suitable for children (clear, slow pronunciation)",
+        "Document how to regenerate audio in README"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": "Can use gtts-cli or Google Cloud TTS API"
+    },
+    {
+      "id": "US-015",
+      "title": "Add word images (placeholders or real)",
+      "description": "As a user, I want to see pictures of the words to understand their meaning.",
+      "acceptanceCriteria": [
+        "Images for all 36 words in public/images/words/",
+        "Images are child-friendly, colorful illustrations",
+        "Can use placeholder illustrations or free clipart initially",
+        "Images properly referenced in alphabet.ts",
+        "pnpm run build passes"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": "Can use AI-generated images or free clipart"
+    },
+    {
+      "id": "US-016",
+      "title": "PWA offline caching for assets",
+      "description": "As a user, I want the app to work offline after first load.",
+      "acceptanceCriteria": [
+        "Service worker caches all audio files",
+        "Service worker caches all images",
+        "App shell works offline",
+        "Manifest.json with app icon and name",
+        "Installable as PWA on mobile",
+        "pnpm run build passes"
+      ],
+      "priority": 16,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-017",
+      "title": "Add Hindi consonants data (Phase 2)",
+      "description": "As a developer, I need to extend the app to include all consonants.",
+      "acceptanceCriteria": [
+        "Add 33 consonants to alphabet.ts (क ख ग घ ङ च छ ज झ ञ...)",
+        "Each consonant has 3 associated words",
+        "Home page shows both vowels and consonants sections",
+        "pnpm run build passes"
+      ],
+      "priority": 17,
+      "passes": false,
+      "notes": "Phase 2 - after vowels are complete"
+    }
+  ]
+}

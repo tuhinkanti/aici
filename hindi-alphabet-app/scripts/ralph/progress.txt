@@ -1,0 +1,8 @@
+# Ralph Progress Log
+Started: Hindi Alphabet Learning App (HindiVarnamala)
+---
+
+## Codebase Patterns
+(Patterns will be added as iterations discover them)
+
+---
