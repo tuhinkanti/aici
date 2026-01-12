@@ -1,63 +1,57 @@
-import Image from "next/image";
+import Link from "next/link";
+import { vowels } from "@/data/alphabet";
+
+const colors = [
+  "bg-red-100 hover:bg-red-200 border-red-200 text-red-800",
+  "bg-orange-100 hover:bg-orange-200 border-orange-200 text-orange-800",
+  "bg-amber-100 hover:bg-amber-200 border-amber-200 text-amber-800",
+  "bg-yellow-100 hover:bg-yellow-200 border-yellow-200 text-yellow-800",
+  "bg-lime-100 hover:bg-lime-200 border-lime-200 text-lime-800",
+  "bg-green-100 hover:bg-green-200 border-green-200 text-green-800",
+  "bg-emerald-100 hover:bg-emerald-200 border-emerald-200 text-emerald-800",
+  "bg-teal-100 hover:bg-teal-200 border-teal-200 text-teal-800",
+  "bg-cyan-100 hover:bg-cyan-200 border-cyan-200 text-cyan-800",
+  "bg-sky-100 hover:bg-sky-200 border-sky-200 text-sky-800",
+  "bg-blue-100 hover:bg-blue-200 border-blue-200 text-blue-800",
+  "bg-indigo-100 hover:bg-indigo-200 border-indigo-200 text-indigo-800",
+];
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-slate-50 p-4 sm:p-8">
+      <main className="max-w-4xl mx-auto">
+        <header className="mb-12 text-center">
+          <h1 className="text-4xl sm:text-5xl font-bold text-slate-800 mb-4">
+            हिंदी वर्णमाला
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-xl text-slate-600">
+            Hindi Alphabet Learning
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        </header>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+          {vowels.map((item, index) => {
+            const colorClass = colors[index % colors.length];
+            return (
+              <Link
+                key={item.letter}
+                href={`/learn/${item.letter}`}
+                className={`
+                  aspect-square flex flex-col items-center justify-center
+                  rounded-3xl border-4 shadow-sm transition-all duration-200
+                  transform hover:scale-105 hover:shadow-md
+                  ${colorClass}
+                `}
+              >
+                <span className="text-6xl sm:text-7xl font-bold mb-2">
+                  {item.letter}
+                </span>
+                <span className="text-lg font-medium opacity-75 uppercase">
+                  {item.transliteration}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </main>
     </div>
