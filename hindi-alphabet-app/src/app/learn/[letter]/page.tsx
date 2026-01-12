@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { vowels } from '@/data/alphabet';
+import LetterPlayer from '@/components/LetterPlayer';
+import OwlMascot from '@/components/OwlMascot';
 
 export default async function LearnPage({
   params,
@@ -71,17 +73,17 @@ export default async function LearnPage({
           </h1>
         </div>
 
-        <p className="text-3xl text-slate-600 font-medium bg-white/50 px-6 py-2 rounded-xl">
+        <LetterPlayer letter={currentLetter.letter} audioPath={currentLetter.audioPath} />
+
+        <p className="text-3xl text-slate-600 font-medium bg-white/50 px-6 py-2 rounded-xl mt-6">
           /{currentLetter.transliteration}/
         </p>
 
       </div>
 
-      {/* Owl Mascot Placeholder */}
+      {/* Owl Mascot */}
       <div className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 z-20">
-        <div className="w-24 h-24 sm:w-32 sm:h-32 bg-yellow-300 rounded-full flex items-center justify-center border-4 border-yellow-400 shadow-xl animate-bounce-slow">
-           <span className="text-5xl sm:text-6xl">🦉</span>
-        </div>
+        <OwlMascot state="idle" />
       </div>
     </div>
   );

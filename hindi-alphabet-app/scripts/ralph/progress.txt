@@ -62,3 +62,24 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
   - `decodeURIComponent` is necessary when handling non-ASCII route parameters like Hindi characters.
   - Generated PWA files (`sw.js`, `workbox-*.js`) cause ESLint warnings but do not fail the build (exit code 0).
 ---
+## 2026-01-11 - US-006
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Created `src/components/LetterPlayer.tsx` to handle audio playback.
+- Updated `src/app/learn/[letter]/page.tsx` to include the player.
+- Added dummy audio file at `public/audio/letters/a.mp3`.
+- Files changed: `src/components/LetterPlayer.tsx`, `src/app/learn/[letter]/page.tsx`.
+- **Learnings:**
+  - Next.js acts as a static file server for `public/`, so audio paths work as `/audio/...`.
+  - HTML5 Audio API works fine in Client Components.
+---
+## 2026-01-11 - US-007
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Created `src/components/OwlMascot.tsx` component.
+- Implemented states: 'idle', 'speaking', 'listening', 'celebrating' using Tailwind CSS animations.
+- Reused `public/images/owl/idle.svg` for all states with different animations/indicators.
+- Replaced the hardcoded placeholder in `src/app/learn/[letter]/page.tsx` with the `OwlMascot` component.
+- Files changed: `src/components/OwlMascot.tsx`, `src/app/learn/[letter]/page.tsx`.
+- **Learnings:**
+  - CSS animations (animate-pulse, animate-bounce, etc.) are a quick and effective way to simulate states for an MVP mascot without needing multiple assets.
+  - Positioning fixed elements requires checking z-index relative to other content (e.g., navigation arrows).
+---
