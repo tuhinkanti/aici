@@ -47,7 +47,7 @@
         "pnpm run build passes"
       ],
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "notes": "Actual audio files will be added later"
     },
     {

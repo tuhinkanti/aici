@@ -29,3 +29,13 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings:**
   - `public/sw.js` and `public/workbox-....js` are regenerated on every build, so `git status` might show them as modified.
 ---
+
+## 2026-01-11 - US-003
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Created folder structure for assets: `public/audio/letters`, `public/audio/words`, `public/images/words`, `public/images/owl`.
+- Added placeholder SVG for owl mascot (idle state) at `public/images/owl/idle.svg`.
+- Verified `pnpm run build` passes with new assets.
+- Files changed: `public/images/owl/idle.svg`, `scripts/ralph/prd.json`.
+- **Learnings:**
+  - Simple SVGs are sufficient for placeholders and keep the repo light.
+---
