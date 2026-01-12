@@ -39,3 +39,26 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings:**
   - Simple SVGs are sufficient for placeholders and keep the repo light.
 ---
+
+## 2026-01-11 - US-004
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Implemented home page with a responsive grid layout.
+- Used Tailwind CSS for child-friendly styling (pastel colors, rounded corners).
+- Mapped through `vowels` data to create cards linking to `/learn/[letter]`.
+- Files changed: `src/app/page.tsx`.
+- **Learnings:**
+  - Tailwind's color palette (e.g., `bg-red-100`) is perfect for creating varied, child-friendly themes without custom CSS.
+  - Used `encodeURIComponent` isn't strictly necessary for modern browsers handling Hindi characters in URLs, but standard `Link` works fine with the characters directly.
+---
+
+## 2026-01-11 - US-005
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Implemented letter learning page at `src/app/learn/[letter]/page.tsx`.
+- Added large letter display, previous/next navigation, and owl mascot placeholder.
+- Handled URL decoding for Hindi characters in route params.
+- Files changed: `src/app/learn/[letter]/page.tsx`.
+- **Learnings:**
+  - In Next.js 16 (App Router), `params` prop is a Promise that must be awaited.
+  - `decodeURIComponent` is necessary when handling non-ASCII route parameters like Hindi characters.
+  - Generated PWA files (`sw.js`, `workbox-*.js`) cause ESLint warnings but do not fail the build (exit code 0).
+---
