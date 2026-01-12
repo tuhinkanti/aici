@@ -110,3 +110,16 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
   - Initializing state in `useEffect` logic requires careful lint handling or explicit suppression of `react-hooks/set-state-in-effect`.
   - When resetting state based on props (like `recognizedText` for a new letter), forcing a remount with `key={prop}` is cleaner than using `useEffect`.
 ---
+
+## 2026-01-11 - US-010
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Implemented pronunciation feedback logic in `LetterLearningContainer.tsx`.
+- Added fuzzy matching to check against letter, transliteration, or example words.
+- Implemented feedback states: Success (Green), Retry (Orange), Helping (Blue).
+- Added logic to track attempts: after 3 failures, it shows a "Helping" message and auto-replays the audio.
+- Updated UI to display feedback messages below the "I heard" box.
+- Files changed: `src/components/LetterLearningContainer.tsx`, `scripts/ralph/prd.json`.
+- **Learnings:**
+  - `useCallback` dependency order matters when one callback calls another. It's safer to use `useEffect` for side effects (like playing audio) triggered by state changes (like entering 'helping' mode) rather than direct calls if dependencies are complex.
+  - Speech recognition can vary wildy; fuzzy matching against multiple valid targets (letter, transliteration, words) improves user experience significantly.
+---

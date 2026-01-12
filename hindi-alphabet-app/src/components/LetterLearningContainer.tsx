@@ -21,9 +21,84 @@ export default function LetterLearningContainer({
   const [owlState, setOwlState] = useState<'idle' | 'speaking' | 'listening' | 'celebrating'>('idle');
   const [recognizedText, setRecognizedText] = useState<string>('');
   const [isSpeechSupported, setIsSpeechSupported] = useState(false);
+  const [feedbackStatus, setFeedbackStatus] = useState<'none' | 'success' | 'retry' | 'helping'>('none');
+  const [attempts, setAttempts] = useState(0);
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recognitionRef = useRef<any>(null);
+
+  const playAudio = useCallback(() => {
+    if (!audioRef.current) {
+      audioRef.current = new Audio(currentLetter.audioPath);
+      audioRef.current.onended = () => {
+        setIsPlaying(false);
+        setOwlState('idle');
+      };
+      audioRef.current.onerror = () => {
+        console.error(`Error loading audio: ${currentLetter.audioPath}`);
+        setIsPlaying(false);
+        setOwlState('idle');
+      };
+    }
+
+    if (isPlaying) {
+      // Stop logic
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      setIsPlaying(false);
+      setOwlState('idle');
+    } else {
+      // Play logic
+      const playPromise = audioRef.current.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            setIsPlaying(true);
+            setOwlState('speaking');
+          })
+          .catch((err) => {
+            console.error("Playback error (autoplay blocked?):", err);
+            setIsPlaying(false);
+            setOwlState('idle');
+          });
+      }
+    }
+  }, [currentLetter.audioPath, isPlaying]);
+
+  const checkPronunciation = useCallback((text: string) => {
+    const normalizedText = text.trim().toLowerCase();
+    const targetLetter = currentLetter.letter;
+    const targetTransliteration = currentLetter.transliteration.toLowerCase();
+    
+    // Check against letter, transliteration, or any example words
+    const isMatch = 
+      normalizedText === targetLetter || 
+      normalizedText === targetTransliteration ||
+      currentLetter.words.some(w => w.word.includes(normalizedText) || w.meaning.toLowerCase().includes(normalizedText));
+
+    if (isMatch) {
+      setFeedbackStatus('success');
+      setOwlState('celebrating');
+      setAttempts(0);
+    } else {
+      const newAttempts = attempts + 1;
+      setAttempts(newAttempts);
+      
+      if (newAttempts >= 3) {
+        setFeedbackStatus('helping');
+        setOwlState('idle');
+        // Auto replay after a short delay to let them see the message
+        setTimeout(() => {
+          playAudio();
+          setAttempts(0); // Reset after help
+        }, 1500);
+      } else {
+        setFeedbackStatus('retry');
+        setOwlState('idle');
+      }
+    }
+  }, [currentLetter, attempts, playAudio]);
 
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -41,25 +116,28 @@ export default function LetterLearningContainer({
       recognitionRef.current.onstart = () => {
         setOwlState('listening');
         setRecognizedText('');
+        setFeedbackStatus('none');
       };
 
       recognitionRef.current.onend = () => {
-        setOwlState((prev) => prev === 'listening' ? 'idle' : prev);
+        // Recognition ended
       };
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       recognitionRef.current.onresult = (event: any) => {
         const text = event.results[0][0].transcript;
         setRecognizedText(text);
+        checkPronunciation(text);
       };
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       recognitionRef.current.onerror = (event: any) => {
         console.error("Speech error", event.error);
         setOwlState('idle');
+        setFeedbackStatus('retry');
       };
     }
-  }, []);
+  }, [checkPronunciation]);
 
   const startListening = () => {
     if (recognitionRef.current && owlState !== 'listening') {
@@ -71,57 +149,21 @@ export default function LetterLearningContainer({
     }
   };
 
-  const playAudio = useCallback(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio(currentLetter.audioPath);
-      audioRef.current.onended = () => {
-        setIsPlaying(false);
-        setOwlState('idle');
-      };
-      audioRef.current.onerror = () => {
-        console.error(`Error loading audio: ${currentLetter.audioPath}`);
-        setIsPlaying(false);
-        setOwlState('idle');
-      };
-    }
-
-    if (isPlaying) {
-        // Stop logic
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-        setIsPlaying(false);
-        setOwlState('idle');
-    } else {
-        // Play logic
-        const playPromise = audioRef.current.play();
-        if (playPromise !== undefined) {
-            playPromise
-                .then(() => {
-                    setIsPlaying(true);
-                    setOwlState('speaking');
-                })
-                .catch((err) => {
-                    console.error("Playback error (autoplay blocked?):", err);
-                    setIsPlaying(false);
-                    setOwlState('idle');
-                });
-        }
-    }
-  }, [currentLetter.audioPath, isPlaying]);
-
   // Auto-play effect
   useEffect(() => {
     // Cleanup previous audio
     if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
+      audioRef.current.pause();
+      audioRef.current = null;
     }
     
     // Attempt autoplay after delay
     const timer = setTimeout(() => {
-       // We only play if not already playing (though we just reset it)
-       // We create a new Audio instance inside playAudio if null
-       playAudio();
+      // Reset state for new letter
+      setFeedbackStatus('none');
+      setAttempts(0);
+      setRecognizedText('');
+      playAudio();
     }, 500);
 
     return () => {
@@ -177,8 +219,16 @@ export default function LetterLearningContainer({
         </div>
 
         {/* Letter Card */}
-        <div className="bg-white rounded-[2rem] shadow-xl w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center mb-8 z-0 border-8 border-orange-100 transform hover:scale-105 transition-transform duration-300">
-          <h1 className="text-[10rem] sm:text-[12rem] font-bold text-orange-500 leading-none pb-4">
+        <div className={`bg-white rounded-[2rem] shadow-xl w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center mb-8 z-0 border-8 transform transition-all duration-300 ${
+            feedbackStatus === 'success' ? 'border-green-400 scale-110' : 
+            feedbackStatus === 'retry' ? 'border-orange-300' :
+            'border-orange-100 hover:scale-105'
+          }`}>
+          <h1 className={`text-[10rem] sm:text-[12rem] font-bold leading-none pb-4 transition-colors ${
+            feedbackStatus === 'success' ? 'text-green-500' : 
+            feedbackStatus === 'retry' ? 'text-orange-500' :
+            'text-orange-500'
+          }`}>
             {currentLetter.letter}
           </h1>
         </div>
@@ -210,6 +260,27 @@ export default function LetterLearningContainer({
             <div className="mt-2 p-4 bg-yellow-100 rounded-xl border-2 border-yellow-300 text-yellow-900 animate-fade-in text-center max-w-md">
               <div className="text-sm uppercase tracking-wide opacity-70 mb-1">I heard:</div>
               <div className="text-2xl font-bold">&quot;{recognizedText}&quot;</div>
+            </div>
+          )}
+
+          {/* Feedback UI */}
+          {feedbackStatus === 'success' && (
+            <div className="mt-2 p-4 bg-green-100 rounded-xl border-4 border-green-400 text-green-800 animate-bounce text-center">
+              <div className="text-3xl font-bold">🎉 Correct! / सही! 🎉</div>
+            </div>
+          )}
+
+          {feedbackStatus === 'retry' && (
+            <div className="mt-2 p-4 bg-orange-100 rounded-xl border-4 border-orange-300 text-orange-800 animate-pulse text-center">
+              <div className="text-xl font-bold">Try again! / फिर से कोशिश करें</div>
+              <div className="text-sm mt-1">Attempts: {attempts}/3</div>
+            </div>
+          )}
+
+          {feedbackStatus === 'helping' && (
+            <div className="mt-2 p-4 bg-blue-100 rounded-xl border-4 border-blue-300 text-blue-800 text-center">
+              <div className="text-xl font-bold">Let&apos;s listen again...</div>
+              <div className="text-sm mt-1">सुनीये और बोलिये</div>
             </div>
           )}
           
