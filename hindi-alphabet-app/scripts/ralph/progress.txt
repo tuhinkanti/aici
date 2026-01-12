@@ -19,3 +19,13 @@ Thread: (Current Thread)
   - Next.js 16 uses Turbopack by default which breaks webpack-based PWA plugins. Must use `next build --webpack`.
   - Tailwind v4 does not need `tailwind.config.ts` if using CSS imports.
 ---
+
+## 2026-01-11 - US-002
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Created `src/data/alphabet.ts` with 12 vowels and associated words (3 per vowel).
+- Defined TypeScript interfaces `Letter` and `Word`.
+- Populated data with simple, child-friendly Hindi words (e.g., Anar, Aam, Imli).
+- Files changed: `src/data/alphabet.ts`.
+- **Learnings:**
+  - `public/sw.js` and `public/workbox-....js` are regenerated on every build, so `git status` might show them as modified.
+---
