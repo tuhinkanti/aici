@@ -24,47 +24,117 @@ export default function LetterLearningContainer({
   const [feedbackStatus, setFeedbackStatus] = useState<'none' | 'success' | 'retry' | 'helping'>('none');
   const [attempts, setAttempts] = useState(0);
 
+  const [isUsingTTS, setIsUsingTTS] = useState(false);
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recognitionRef = useRef<any>(null);
 
-  const playAudio = useCallback(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio(currentLetter.audioPath);
-      audioRef.current.onended = () => {
-        setIsPlaying(false);
-        setOwlState('idle');
-      };
-      audioRef.current.onerror = () => {
-        console.error(`Error loading audio: ${currentLetter.audioPath}`);
-        setIsPlaying(false);
-        setOwlState('idle');
-      };
-    }
+  const speakWithFallback = useCallback((text: string, lang: string = 'hi-IN') => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      console.log("Speaking via TTS:", text);
+      setIsUsingTTS(true);
+      // Cancel any current speaking
+      window.speechSynthesis.cancel();
 
-    if (isPlaying) {
-      // Stop logic
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang;
+      
+      utterance.onstart = () => {
+         setIsPlaying(true);
+         setOwlState('speaking');
+      };
+      utterance.onend = () => {
+         setIsPlaying(false);
+         setOwlState('idle');
+         // Don't reset isUsingTTS here so the badge stays while on this letter
+      };
+      utterance.onerror = (e) => {
+         if (e.error === 'interrupted' || e.error === 'canceled') {
+           // Expected behavior when cancelling
+           return;
+         }
+         console.error("TTS Error:", e.error, e);
+         setIsPlaying(false);
+         setOwlState('idle');
+      };
+      
+      window.speechSynthesis.speak(utterance);
+    } else {
+       console.warn("TTS not supported");
+       setIsPlaying(false);
+       setOwlState('idle');
+    }
+  }, []);
+
+  const playAudio = useCallback((shouldPlay?: boolean) => {
+    // Determine target state: if shouldPlay is provided, use it. Otherwise toggle current state.
+    const targetPlayState = shouldPlay !== undefined ? shouldPlay : !isPlaying;
+
+    // If we want to STOP (target is false)
+    if (!targetPlayState) {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
       setIsPlaying(false);
       setOwlState('idle');
-    } else {
-      // Play logic
-      const playPromise = audioRef.current.play();
-      if (playPromise !== undefined) {
-        playPromise
-          .then(() => {
-            setIsPlaying(true);
-            setOwlState('speaking');
-          })
-          .catch((err) => {
-            console.error("Playback error (autoplay blocked?):", err);
+      return;
+    }
+
+    // If we want to PLAY (target is true)
+    
+    // 1. Check if TTS is active/speaking - if we are forcing play, maybe we want to restart or just let it be?
+    // If we are already playing and shouldPlay is true, we might want to restart? 
+    // Let's assume 'play' means 'ensure playing'. If already playing, do nothing or restart.
+    // For simplicity, if already playing and forced true, let's just return to avoid restarting TTS loop if race condition hits.
+    if (isPlaying && shouldPlay) {
+      return; 
+    }
+
+    // 2. Try Audio Ref first
+    if (!audioRef.current) return;
+
+    // Reset TTS flag until we know we need it
+    setIsUsingTTS(false); 
+
+    const playPromise = audioRef.current.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          setIsPlaying(true);
+          setOwlState('speaking');
+        })
+        .catch((err) => {
+          if (err.name === 'NotAllowedError') {
+            console.log("Autoplay blocked. User interaction required.");
             setIsPlaying(false);
             setOwlState('idle');
-          });
-      }
+          } else if (err.name === 'NotSupportedError') {
+             console.warn("Audio play() failed (NotSupported), trying TTS.");
+             speakWithFallback(currentLetter.letter);
+          } else {
+            console.error("Playback error:", err);
+            // If generic error (like 404 rejected promise), try TTS
+             speakWithFallback(currentLetter.letter);
+          }
+        });
     }
-  }, [currentLetter.audioPath, isPlaying]);
+  }, [currentLetter.letter, isPlaying, speakWithFallback]);
+
+  const handleAudioEnded = () => {
+    setIsPlaying(false);
+    setOwlState('idle');
+  };
+
+  const handleAudioError = () => {
+    console.warn(`Audio element error for ${currentLetter.audioPath}, falling back to TTS.`);
+    // Don't reset isPlaying here if we can avoid it, but speakWithFallback handles it.
+    speakWithFallback(currentLetter.letter);
+  };
 
   const checkPronunciation = useCallback((text: string) => {
     const normalizedText = text.trim().toLowerCase();
@@ -90,7 +160,7 @@ export default function LetterLearningContainer({
         setOwlState('idle');
         // Auto replay after a short delay to let them see the message
         setTimeout(() => {
-          playAudio();
+          playAudio(true);
           setAttempts(0); // Reset after help
         }, 1500);
       } else {
@@ -154,7 +224,6 @@ export default function LetterLearningContainer({
     // Cleanup previous audio
     if (audioRef.current) {
       audioRef.current.pause();
-      audioRef.current = null;
     }
     
     // Attempt autoplay after delay
@@ -163,7 +232,7 @@ export default function LetterLearningContainer({
       setFeedbackStatus('none');
       setAttempts(0);
       setRecognizedText('');
-      playAudio();
+      playAudio(true);
     }, 500);
 
     return () => {
@@ -238,8 +307,13 @@ export default function LetterLearningContainer({
             <LetterPlayer 
                 letter={currentLetter.letter} 
                 isPlaying={isPlaying} 
-                onToggle={playAudio} 
+                onToggle={() => playAudio()} 
             />
+            {isUsingTTS && (
+               <div className="absolute top-0 right-0 transform translate-x-full translate-y-1/2 ml-2 bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded border border-gray-300">
+                  Using TTS
+               </div>
+            )}
             
             {isSpeechSupported && (
               <button
@@ -299,6 +373,14 @@ export default function LetterLearningContainer({
       <div className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 z-20">
         <OwlMascot state={owlState} />
       </div>
+      {/* Hidden Audio Element */}
+      <audio
+        ref={audioRef}
+        src={currentLetter.audioPath}
+        onEnded={handleAudioEnded}
+        onError={handleAudioError}
+        className="hidden"
+      />
     </div>
   );
 }
